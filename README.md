@@ -2,7 +2,7 @@
 
 Free IELTS Academic mock tests that work like the computer exam. It runs in the browser, with no account, no server and no build step.
 
-**Live site: https://21428122.github.io/ielts-practice/**
+**Live site: https://ielts-practice-umber.vercel.app/** (mirror: https://21428122.github.io/ielts-practice/)
 
 ## What it does
 
