@@ -299,8 +299,8 @@ function examIntro(skill, id, only, type) {
   const title = `${test.extra ? test.parts[0].title : test.title}${only && !test.extra ? `, ${R ? 'Passage' : 'Part'} ${only}` : ''}${type ? `: ${cap(type)}` : ''}`;
   if (!R && !idx.every(i => hasAudio(test, i))) return page(title, '<p class="lead">The audio for this one is not ready yet. Try another test, or reload this page later.</p>', back(skill));
   const left = Math.round((R ? (type ? n * 100 : 1200 * idx.length) * V.time : V.check));
-  introPage(title, lv, [`${plural(n, 'question')}, one mark each. Wrong answers lose nothing, so never leave a blank.`, R ? `Time: ${plural(Math.round(left / 60), 'minute')}. A warning appears at 10 and 5 minutes.` : `The recording plays once. You then have ${V.check >= 60 ? plural(V.check / 60, 'minute') : V.check + ' seconds'} to check.`, 'The test ends by itself when the time is up.'],
-    ['Answer all the questions. You can change an answer at any time.', R ? 'Select words in the passage to highlight them, add a note or save a word.' : 'Use the pauses to read the next questions.', 'Use Flag to mark a question you want to return to.', 'Spelling counts. Going over the word limit makes an answer wrong.'],
+  introPage(title, lv, [`${plural(n, 'question')}, one mark each. Wrong answers lose nothing, so never leave a blank.`, R ? `Time: ${plural(Math.round(left / 60), 'minute')}. Warnings appear at 10, 5 and 1 minute. Click the clock to hide it.` : `The recording plays once. You then have ${V.check >= 60 ? plural(V.check / 60, 'minute') : V.check + ' seconds'} to check.`, 'The test ends by itself when the time is up.'],
+    ['Answer all the questions. You can change an answer at any time.', R ? 'Select words in the passage to highlight them, add a note or save a word.' : 'Use the pauses to read the next questions.', 'Use Flag, or right-click a question number, to mark a question you want to return to.', 'Spelling counts. Going over the word limit makes an answer wrong.'],
     !!draft, () => exam(skill, id, only, type, null, lv, title, left), R ? '' : '<p><button class="btn" id="snd">Test the sound</button> <label for="iv" class="sr">Volume</label><input id="iv" type="range" min="0" max="1" step=".05" style="vertical-align:middle;height:44px"></p>', back(m ? 'mock' : skill, m ? 'Full mock exam' : ''));
   if (draft) $('#fresh').onclick = () => { drop('draft:' + rt); route(); };
   if (!R) { const a = new Audio(`audio/${audioId(test, idx[0])}.mp3`), end = TIMES[audioId(test, idx[0])][0][1]; a.ontimeupdate = () => { if (a.currentTime > Math.min(end, 6)) a.pause(); }; $('#iv').value = load('volume', 1); $('#iv').oninput = e => { a.volume = +e.target.value; save('volume', +e.target.value); };
@@ -308,6 +308,7 @@ function examIntro(skill, id, only, type) {
 }
 
 /* ---------- reading and listening exam ---------- */
+function timeWarning(before, now) { for (const m of [600, 300, 60]) if (before > m && now <= m) { toast(`${plural(m / 60, 'minute')} left`, 6000); say(`${plural(m / 60, 'minute')} left`); } }
 function markText(text, marks = [], ev) { // text with highlights and notes, as safe HTML
   const cuts = [...new Set([0, text.length, ...marks.flatMap(m => [m.s, m.e]), ...(ev ? [ev.s, ev.e] : [])])].sort((a, b) => a - b); let h = '';
   for (let i = 0; i < cuts.length - 1; i++) { const s = cuts[i], e = cuts[i + 1], m = marks.find(m => m.s <= s && m.e >= e), v = ev && ev.s <= s && ev.e >= e, t = esc(text.slice(s, e)); h += v ? `<mark class="ev">${t}</mark>` : m ? `<mark class="${m.n ? 'note' : ''}" data-m="${m.id}" title="${esc(m.n || 'Click to remove')}">${t}</mark>` : t; }
@@ -320,7 +321,7 @@ function exam(skill, id, only, type, past, lv, title, limit) {
   document.title = title + ' · IELTS practice'; document.body.classList.add('exam-on');
   const para = (i, x, ev) => markText(x.t, st.marks.filter(m => m.p === i && m.a === x.id), ev);
   const left = i => { const p = test.parts[i]; return R ? `<h2>${esc(p.title)}</h2>${p.paras.map(x => `<div class="para"><b>${esc(x.id)}</b><p data-i="${i}" data-a="${esc(x.id)}">${para(i, x)}</p></div>`).join('')}` : `<h2>Transcript, Part ${i + 1}</h2>${p.lines.map((l, k) => `<p><b>${esc(p.speakers.find(s => s.id === l[0]).name)}:</b> <span data-line="${k}">${esc(l[1])}</span></p>`).join('')}`; };
-  app.innerHTML = `<div class="exam"><header class="bar"><h1>${esc(title)}${badge(lv)}</h1>${review ? `<span class="num"><b>${+past.raw}/${+past.total}</b>${past.band ? `, band ${+past.band}` : ''}</span>` : '<span class="time num" id="time" role="timer"></span>'}
+  app.innerHTML = `<div class="exam"><header class="bar"><h1>${esc(title)}${badge(lv)}</h1>${review ? `<span class="num"><b>${+past.raw}/${+past.total}</b>${past.band ? `, band ${+past.band}` : ''}</span>` : '<button class="time num" id="time" title="Hide or show the clock"></button>'}
     <div class="right"><button class="btn" id="set">Settings</button>${review ? `<a class="btn" href="#/${rt}">Try again</a><a class="btn main" href="#/">Close</a>` : `<a class="btn" href="#/${inMock(rt) ? 'mock' : skill}">Save and exit</a><button class="btn main" id="finish">Finish</button>`}</div></header>
     <div class="split ${!R && !review ? 'single' : ''}">${R || review ? `<div class="pane a" id="left" tabindex="0" role="region" aria-label="${R ? 'Passage' : 'Transcript'}">${idx.map(i => `<article data-part="${i}">${left(i)}</article>`).join('')}</div>` : ''}
     <form class="pane b" id="qs" tabindex="0" role="region" aria-label="Questions" autocomplete="off">${idx.map(i => `<div data-part="${i}">${!R ? `<h2>Part ${i + 1}</h2>` : ''}${groups(i).map(g => groupHTML(g, { ans: st.ans, review, skill, why: past?.why || {} })).join('')}</div>`).join('')}</form></div>
@@ -348,14 +349,15 @@ function exam(skill, id, only, type, past, lv, title, limit) {
     $('#qs').onchange = e => { if (e.target.dataset.why) { past.why = { ...past.why, [e.target.dataset.why]: e.target.value }; patch(past.id, { why: past.why }); toast('Saved to My mistakes.', 2000); } };
     leave = () => player?.stop(); return;
   }
-  $('#flag').onclick = () => { st.flags[here] ? delete st.flags[here] : st.flags[here] = 1; store(); paint(); };
+  const flag = n => { st.flags[n] ? delete st.flags[n] : st.flags[n] = 1; store(); paint(); }; $('#flag').onclick = () => flag(here);
+  $('.nav').oncontextmenu = e => { const n = e.target.dataset.q; if (n) { e.preventDefault(); flag(n); } };
   const finish = () => { clearInterval(tick); player?.stop(); noise?.(); onVolume = null; leave = null; if (document.fullscreenElement && !inMock(rt)) document.exitFullscreen(); const raw = all.filter(({ q, g }) => isRight(q, g, st.ans)).length; drop('draft:' + rt);
     finished(rt, addResult({ route: rt, skill, title, level: lv, raw, total: all.length, band: only ? null : Mark.band(skill, raw), secs: st.secs, ans: st.ans, marks: st.marks })); };
   $('#finish').onclick = () => { const b = all.filter(x => !has(x.q.n)).map(x => x.q.n), f = Object.keys(st.flags); ask('Finish this test?', `<p>${b.length ? `Not answered: <b>${b.join(', ')}</b>. There is no penalty for guessing.` : 'Every question has an answer.'}</p>${f.length ? `<p>Flagged: <b>${f.map(esc).join(', ')}</b>.</p>` : ''}`, 'Finish and mark', finish); };
-  const T = $('#time'); let last = Date.now(), n = 0;
+  const T = $('#time'); let last = Date.now(), n = 0; T.onclick = () => T.classList.toggle('off');
   const timed = () => R || st.checking;
-  const draw = () => { T.textContent = timed() ? (st.left > 60 ? `${Math.ceil(st.left / 60)} minutes left` : `${Math.ceil(Math.max(0, st.left))} seconds left`) : player?.status || ''; T.title = timed() ? clock(st.left) : ''; T.classList.toggle('low', timed() && st.left < (R ? 300 : 30)); };
-  tick = setInterval(() => { const d = (Date.now() - last) / 1000; last = Date.now(); st.secs += d; if (timed()) { const b = st.left; st.left -= d; for (const m of [600, 300]) if (b > m && st.left <= m) { toast(`${m / 60} minutes left`, 6000); say(`${m / 60} minutes left`); } if (st.left <= 0) return finish(); } if (++n % 10 === 0) store(); draw(); }, 500);
+  const draw = () => { T.textContent = timed() ? (st.left > 60 ? `${Math.ceil(st.left / 60)} minutes left` : `${Math.ceil(Math.max(0, st.left))} seconds left`) : player?.status || ''; T.classList.toggle('low', timed() && st.left < (R ? 300 : 30)); };
+  tick = setInterval(() => { const d = (Date.now() - last) / 1000; last = Date.now(); st.secs += d; if (timed()) { const b = st.left; st.left -= d; timeWarning(b, st.left); if (st.left <= 0) return finish(); } if (++n % 10 === 0) store(); draw(); }, 500);
   if (!R && !st.checking) {
     player = new Player(test, V); onVolume = v => { player.a.volume = v; }; if (V.noise) noise = roomNoise();
     player.onpart = i => { if (i !== cur) { show(i); here = qsOf(i)[0].q.n; paint(); } }; player.at = (k, t) => { st.k = k; st.pos = t; };
@@ -404,17 +406,17 @@ function writingIntro(ids) {
 }
 function writing(ids, tasks, lv, title, limit) {
   const rt = 'writing/' + ids, st = load('draft:' + rt) || { text: {}, left: limit, secs: 0, level: lv }; document.title = title + ' · IELTS practice'; document.body.classList.add('exam-on');
-  app.innerHTML = `<div class="exam"><header class="bar"><h1>${esc(title)}${badge(lv)}</h1><span class="time num" id="time" role="timer"></span><div class="right"><button class="btn" id="set">Settings</button><a class="btn" href="#/${inMock(rt) ? 'mock' : 'writing'}">Save and exit</a><button class="btn main" id="finish">Finish</button></div></header>
+  app.innerHTML = `<div class="exam"><header class="bar"><h1>${esc(title)}${badge(lv)}</h1><button class="time num" id="time" title="Hide or show the clock"></button><div class="right"><button class="btn" id="set">Settings</button><a class="btn" href="#/${inMock(rt) ? 'mock' : 'writing'}">Save and exit</a><button class="btn main" id="finish">Finish</button></div></header>
   <div class="split"><div class="pane a" tabindex="0" role="region" aria-label="Question">${tasks.map((t, i) => `<article data-part="${i}"><h2>Task ${t.task}</h2><p>Spend about ${Math.round((t.task === 1 ? 20 : 40) * LEVELS[lv].time)} minutes on this task.</p><p class="prompt">${esc(t.prompt)}</p>${t.chart ? chart(t.chart) : ''}</article>`).join('')}</div>
   <div class="pane b">${tasks.map((t, i) => `<div data-part="${i}" style="height:100%"><textarea class="essay" id="e${i}" aria-label="Your Task ${t.task} answer" spellcheck="false" autocomplete="off" autocorrect="off" placeholder="Start writing…">${esc(st.text[t.id])}</textarea><p class="num" id="c${i}" style="margin-top:.5rem"></p></div>`).join('')}</div></div>
   <nav class="nav" aria-label="Tasks" style="border-top:1px solid var(--line)">${tasks.map((t, i) => `<div><button class="part" data-go="${i}">Task ${t.task}</button></div>`).join('')}</nav></div>`;
   const show = i => { $$('[data-part]').forEach(e => { e.hidden = +e.dataset.part !== i; }); $$('.nav .part').forEach(b => b.setAttribute('aria-current', +b.dataset.go === i)); };
   const count = i => { $('#c' + i).textContent = lv === 2 ? 'Word count is hidden at this level.' : `Words: ${Mark.words($('#e' + i).value)}`; };
   tasks.forEach((t, i) => { count(i); $('#e' + i).oninput = e => { st.text[t.id] = e.target.value; count(i); save('draft:' + rt, st); }; }); show(0); $('#set').onclick = settings; $('.nav').onclick = e => { if (e.target.dataset.go) { show(+e.target.dataset.go); $('#e' + e.target.dataset.go).focus(); } };
-  let last = Date.now(), n = 0; const T = $('#time');
+  let last = Date.now(), n = 0; const T = $('#time'); T.onclick = () => T.classList.toggle('off');
   const finish = () => { clearInterval(tick); leave = null; if (document.fullscreenElement) document.exitFullscreen(); drop('draft:' + rt); finished(rt, addResult({ route: rt, skill: 'writing', title, level: lv, secs: st.secs, text: st.text })); };
   const draw = () => { T.textContent = st.left > 60 ? `${Math.ceil(st.left / 60)} minutes left` : `${Math.ceil(Math.max(0, st.left))} seconds left`; T.classList.toggle('low', st.left < 300); };
-  const tick = setInterval(() => { const d = (Date.now() - last) / 1000; last = Date.now(); const b = st.left; st.left -= d; st.secs += d; if (++n % 10 === 0 && Object.values(st.text).some(t => t.trim())) save('draft:' + rt, st); for (const m of [600, 300]) if (b > m && st.left <= m) { toast(`${m / 60} minutes left`, 6000); say(`${m / 60} minutes left`); } if (st.left <= 0) return finish(); draw(); }, 500);
+  const tick = setInterval(() => { const d = (Date.now() - last) / 1000; last = Date.now(); const b = st.left; st.left -= d; st.secs += d; if (++n % 10 === 0 && Object.values(st.text).some(t => t.trim())) save('draft:' + rt, st); timeWarning(b, st.left); if (st.left <= 0) return finish(); draw(); }, 500);
   $('#finish').onclick = () => { const short = tasks.filter(t => Mark.words(st.text[t.id] || '') < need(t, lv)); ask('Finish writing?', `<p>${short.length ? `Task ${short.map(t => t.task).join(' and Task ')} is under the word target, which lowers the band.` : 'You cannot change your answer after this.'}</p>`, 'Finish', finish); };
   draw(); leave = () => { clearInterval(tick); if (Object.values(st.text).some(t => t.trim())) save('draft:' + rt, st); if (document.fullscreenElement) document.exitFullscreen(); };
 }

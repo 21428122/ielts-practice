@@ -57,7 +57,7 @@ table.res{width:100%;border-collapse:collapse}table.res th,table.res td{text-ali
 .exam{height:100dvh;overflow:hidden;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
 .bar{display:flex;align-items:center;gap:.5rem .75rem;flex-wrap:wrap;padding:.5rem 1rem;background:var(--pane);border-bottom:1px solid var(--line)}
 .bar h1{font-size:1rem;letter-spacing:-.01em;flex:1 1 0}.bar .right{display:flex;gap:.5rem;flex:1 1 0;justify-content:flex-end;flex-wrap:wrap}
-.time{font-size:1.125rem;font-weight:600}.time.low{color:var(--bad)}
+.time{font-size:1.125rem;font-weight:600;background:none;border:0;min-height:44px;cursor:pointer;color:var(--ink)}.time.off:not(.low){font-size:0!important}.time.off:not(.low)::after{content:"Show clock";font-size:1rem;color:var(--soft);text-decoration:underline}.time.low{color:var(--bad)}
 .lv{font-weight:600;font-size:.8125rem;border:1px solid var(--edge);border-radius:5px;padding:1px 6px;margin-left:.5rem}
 .split{display:flex;min-height:0;font-size:var(--fs)}
 .pane{position:relative;overflow:auto;padding:1.5rem;min-width:0;overscroll-behavior:contain}
