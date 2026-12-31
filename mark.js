@@ -44,12 +44,13 @@
     const toks = clean(raw).split(' ').filter(Boolean);
     if (!limit[1]) return toks.length <= limit[0];
     let words = 0, nums = 0, was = false;
-    for (const t of toks) {
+    for (const [i, t] of toks.entries()) {
+      if (t === 'and' && was && toks[i + 1] in NUM) continue; // "three hundred and ten" is one number
       const isNum = /^[£$€]?\d/.test(t) || t.split('-').every(x => x in NUM || x in SCALE);
       if (isNum) { if (!was) nums++; } else words++;
       was = isNum;
     }
-    return words <= limit[0] && nums <= 1;
+    return words + Math.max(0, nums - 1) <= limit[0];
   }
   function mark(given, accepted, limit) {
     if (!String(given ?? '').trim() || !withinLimit(given, limit)) return false;
