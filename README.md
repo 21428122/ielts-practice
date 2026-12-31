@@ -6,21 +6,23 @@ Free IELTS Academic mock tests that work like the computer exam. It runs in the 
 
 ## What it does
 
+- **Study route:** six stages with a pass mark for every step. Most steps tick themselves from your results, and a readiness check compares your last three new tests with your target band.
+- **Techniques:** 90 techniques for the four skills, each with steps, a drill on this site and links to its sources, and a page for people who studied in India.
 - **Listening and Reading:** 25 full tests (1,000 questions) and 41 extra sets, marked instantly with explanations and the exact line that gives the answer.
-- **Writing:** 174 questions with charts, maps and processes, a timed editor, automatic checks and sample answers for 91 of them.
-- **Speaking:** 55 recent Part 1 topics, 85 recent Part 2 cards with Part 3 questions, and 108 topics with advice for every question. It asks aloud, records your answer and counts long pauses.
+- **Writing:** 174 questions with charts, maps and processes, a timed editor, automatic checks and sample answers for 91 of them. Twelve questions also have an answer written for band 9.
+- **Speaking:** 55 recent Part 1 topics, 85 recent Part 2 cards with Part 3 questions, and 108 topics with advice for every question. Five have a full two-minute answer written for band 9. It asks aloud, records your answer and counts long pauses.
 - **Marking:** bands, corrections and a rewritten paragraph for essays, and a transcript with pronunciation notes for Speaking. It uses your own free Google Gemini key. In Part 3 it can ask follow-up questions about what you just said.
 - **Full mock exam:** Listening, Reading and Writing in one sitting, with scores hidden until the end.
 - **Difficulty:** Real exam, Hard or Extreme. Auto picks the level for each skill from your past scores.
 - **Pronunciation:** word stress, similar sounds, and shadowing with your voice next to the recording.
-- **Grammar and vocabulary:** 156 lessons with 2,245 exercises, and 3,414 words with spaced review.
-- **Between tests:** a daily plan built from your test date, a ten-question warm-up that repeats what you missed, a mistakes list, drills by question type with advice, and dictation.
+- **Grammar and vocabulary:** 163 lessons with 2,325 exercises, and 3,413 words with spaced review.
+- **Between tests:** a daily plan built from your test date, a ten-question warm-up that repeats what you missed until you get it right on two days, a mistakes list, drills by question type with advice, and dictation.
 
 | Level | Time | Listening | Also |
 |---|---|---|---|
 | Real exam | 100% | Normal speed, 2 minutes to check | Full mocks always use this |
-| Hard | 85% | 10% faster, shorter pauses, 1 minute to check | Speaking questions are heard, not shown |
-| Extreme | 70% | 20% faster, room noise, 30 seconds to check | Hidden word count, follow-up speaking questions |
+| Hard | 85% | 10% faster, shorter pauses, 1 minute to check | 45 seconds to prepare in Speaking |
+| Extreme | 70% | 20% faster, room noise, 30 seconds to check | Hidden word count, 30 seconds to prepare, follow-up speaking questions |
 
 ## Run it on your computer
 
@@ -29,10 +31,10 @@ Download the repository and open `index.html`. Run the checks with `node check.j
 | File | Purpose |
 |---|---|
 | `app.js`, `style.css`, `index.html` | The app |
-| `study.js` | Warm-up, grammar, speaking topics, pronunciation, automatic marking and tips |
+| `study.js` | Warm-up, grammar, speaking topics, pronunciation, automatic marking, tips, techniques and the study route |
 | `mark.js` | Answer marking, bands, difficulty and essay checks, with no page code |
 | `data.js` | Listening, Reading, Writing and Speaking questions |
-| `vocab.js`, `grammar.js`, `speak.js` | Word list, grammar lessons and speaking topics, loaded when a page needs them |
+| `vocab.js`, `grammar.js`, `speak.js`, `guide.js` | Word list, grammar lessons, speaking topics, and the techniques and study route, loaded when a page needs them |
 | `audio/` | One recording per Listening part, and `times.js` with the start and end of every line |
 | `check.js` | Tests for the answer keys, the content and `mark.js` |
 
@@ -40,11 +42,14 @@ Results, essays, recordings and your Gemini key stay in your browser. Use **Sour
 
 ## Sources and limits
 
-- Reading Tests 1 to 8, Listening Tests 1 to 7, Extra passages 1 to 6, Extra listening 1 to 15, 80 Writing questions, vocabulary, grammar, speaking topics and sound pairs: [BandReady question bank](https://github.com/Luxshan2000/ielts-prep), CC0 1.0. Some lessons and lists were shortened or renamed.
+- Reading Tests 1 to 8, Listening Tests 1 to 7, Extra passages 1 to 6, Extra listening 1 to 15, 80 Writing questions, vocabulary, grammar, speaking topics and sound pairs: [BandReady question bank](https://github.com/Luxshan2000/ielts-prep), CC0 1.0. Some lessons and lists were shortened or renamed. In December 2026 every question in these sets was solved again without its key, and the lessons, words, sample answers and speaking advice were checked and corrected.
+- Study route, techniques, the grammar unit for people who learned English in India, 12 band 9 Writing answers and five full Speaking answers: written for this project.
 - Reading Tests 9 to 12, Listening Tests 8 to 11 and 76 Writing questions: original questions written for this project. Every answer key was checked by solving the paper again without it.
 - Reading Tests 13 and 14, Extra listening 16 to 19 and 18 Writing questions: [ielts-2027-lab](https://github.com/miguel-arias-sv/ielts-2027-lab) by Miguel Arias, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), reformatted.
 - Extra passages 7 to 18 and Extra listening 20 to 23: [IELTS AI Dataset](https://github.com/LuchoBazz/ielts-ai-dataset) by LuchoBazz, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), generated by AI. Explanations were added and faulty questions were corrected.
 - Speaking questions: Ashore, [IELTS Speaking questions, September–December 2026](https://tryashore.com/ielts/speaking/questions/2026-september-december), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Checked 28 November 2026 and reformatted.
 - Listening voices: generated with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), Apache 2.0.
+
+Sample answers were written for a target band and have not been marked by an IELTS examiner.
 
 These are not official IELTS papers, and their difficulty has not been checked against real tests. Bands use commonly published approximate conversion tables. IELTS is a trademark of its owners, who have no connection with this project.
