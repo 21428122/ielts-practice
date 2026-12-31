@@ -15,7 +15,7 @@ Free IELTS Academic mock tests that work like the computer exam. It runs in the 
 - **Full mock exam:** Listening, Reading and Writing in one sitting, with scores hidden until the end.
 - **Difficulty:** Real exam, Hard or Extreme. Auto picks the level for each skill from your past scores.
 - **Pronunciation:** word stress, similar sounds, and shadowing with your voice next to the recording.
-- **Grammar and vocabulary:** 163 lessons with 2,325 exercises, and 3,413 words with spaced review.
+- **Grammar and vocabulary:** 163 lessons with 2,345 exercises, and 3,496 words with spaced review.
 - **Between tests:** a daily plan built from your test date, a ten-question warm-up that repeats what you missed until you get it right on two days, a mistakes list, drills by question type with advice, and dictation.
 
 | Level | Time | Listening | Also |
@@ -31,6 +31,7 @@ Download the repository and open `index.html`. Run the checks with `node check.j
 | File | Purpose |
 |---|---|
 | `app.js`, `style.css`, `index.html` | The app |
+| `sw.js` | Keeps visited pages working without a connection. Recordings still need one |
 | `study.js` | Warm-up, grammar, speaking topics, pronunciation, automatic marking, tips, techniques and the study route |
 | `mark.js` | Answer marking, bands, difficulty and essay checks, with no page code |
 | `data.js` | Listening, Reading, Writing and Speaking questions |

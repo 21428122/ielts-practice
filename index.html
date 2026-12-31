@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-lLOx4bZ/miGtLHOJLhb8JL22+DmlD03R+wGmmNgufLE='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Free IELTS Academic mock tests that work like the computer exam: 25 full Listening and Reading tests, 174 Writing questions, Speaking practice with recording, free essay marking, 90 techniques and a study route with pass marks.">
 <meta name="theme-color" content="#f7f8f7">
@@ -12,12 +13,17 @@
 <body>
 <a class="skip" href="#app">Skip to content</a>
 <nav class="side" id="side" aria-label="Main"></nav>
-<main id="app" tabindex="-1"></main>
+<main id="app" tabindex="-1"><div class="page"><h1>Loading…</h1><p class="lead">The first visit can take 20 seconds on a slow connection. After that it opens in a few seconds.</p></div></main>
 <div id="live" class="sr" style="top:0" aria-live="polite"></div>
 <div id="toast" role="status" hidden></div>
 <div id="pop" role="toolbar" aria-label="Selected text" hidden><button data-act="hl">Highlight</button><button data-act="note">Note</button><button data-act="word">Save word</button></div>
-<dialog id="dlg" aria-labelledby="dlgT"><h2 id="dlgT"></h2><div id="dlgB"></div><div class="acts"><button class="btn main" id="dlgY"></button><button class="btn" id="dlgX" hidden></button><button class="btn" id="dlgN">Cancel</button></div></dialog>
+<dialog id="dlg" aria-labelledby="dlgT" aria-describedby="dlgB"><h2 id="dlgT"></h2><div id="dlgB"></div><div class="acts"><button class="btn main" id="dlgY"></button><button class="btn" id="dlgX" hidden></button><button class="btn" id="dlgN">Cancel</button></div></dialog>
 <noscript>This practice tool needs JavaScript.</noscript>
+<script>
+  let lost; // if a file does not arrive, offer to load the page again
+  addEventListener('error', e => { if (e.target.parentNode === document.body) lost = 1; }, true);
+  addEventListener('load', () => { if (lost) document.querySelector('#app').innerHTML = '<div class="page"><h1>This page did not load</h1><p class="lead">Check your connection, then try again.</p><p><button class="btn main" id="again">Try again</button></p></div>', document.querySelector('#again').onclick = () => location.reload(); });
+</script>
 <script src="data.js"></script>
 <script src="mark.js"></script>
 <script src="audio/times.js"></script>
